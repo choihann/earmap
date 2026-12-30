@@ -29,4 +29,14 @@ body { margin: 0; }
   white-space: pre;
 }
 
-#mode { color: var(--accent); font-weight: 700; }
+#mode { color: var(--text); font-weight: 700; }
+
+.row {
+  display: grid;
+  grid-template-columns: 20ch 1fr 10ch;
+  gap: 2ch;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.bar { height: 0.8rem; background: var(--orchid); }

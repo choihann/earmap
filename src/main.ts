@@ -1,4 +1,6 @@
 import './style.css'
+import { parseHistory, type Play } from './history'
+import { renderBars } from './bars'
 
 // a union type so view can only be one of these
 type View = 'bars' | 'timeline' | 'graph' | 'help'
@@ -20,9 +22,12 @@ app.innerHTML = `
 const viewEl = document.querySelector<HTMLElement>('#view')!
 const modeEl = document.querySelector<HTMLSpanElement>('#mode')!
 
+let plays: Play[] = []
+
 function show(view: View): void {
   modeEl.textContent = view
-  viewEl.textContent = `${view}: nothing to show yet`
+  if (view === 'bars') renderBars(viewEl, plays)
+  else viewEl.textContent = `${view}: nothing to show yet`
 }
 
 window.addEventListener('keydown', (e) => {
@@ -31,3 +36,23 @@ window.addEventListener('keydown', (e) => {
 })
 
 show('bars')
+
+const picker = document.createElement('input')
+picker.type = 'file'
+picker.accept = '.json'
+picker.multiple = true
+
+picker.addEventListener('change', async () => {
+  if (!picker.files) return
+  try {
+    plays = await parseHistory(picker.files)
+    viewEl.textContent = `Loaded ${plays.length} plays`
+    console.table(plays)
+  } catch {
+    show('bars')
+  }
+})
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'o') picker.click()
+})
