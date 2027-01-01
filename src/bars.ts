@@ -1,4 +1,5 @@
 import { topArtists, type Play } from './history'
+import { showArtist, hidePanel } from './panel'
 
 export function renderBars(el: HTMLElement, plays: Play[]): void {
   const top = topArtists(plays, 15)
@@ -9,7 +10,7 @@ export function renderBars(el: HTMLElement, plays: Play[]): void {
     return
   }
 
-  const max = top[0].ms // the list is sorted, so the first is the biggest
+  const max = top[0].ms // the list is sorted (first is biggest)
 
   for (const { artist, ms } of top) {
     const row = document.createElement('div')
@@ -27,5 +28,8 @@ export function renderBars(el: HTMLElement, plays: Play[]): void {
 
     row.append(name, bar, time)
     el.append(row)
+
+    row.addEventListener('mouseenter', () => showArtist(plays, artist))
+    row.addEventListener('mouseleave', hidePanel)
   }
 }

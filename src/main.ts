@@ -1,12 +1,15 @@
 import './style.css'
 import { parseHistory, type Play } from './history'
 import { renderBars } from './bars'
+import { renderTimeline } from './timeline'
+import { renderConstellation } from './constellation'
+import { hidePanel } from './panel'
 
 // a union type so view can only be one of these
-type View = 'bars' | 'timeline' | 'graph' | 'help'
+type View = 'constellation' | 'bars' | 'timeline' | 'help'
 
-// record<Keys, Value>: TypeScript complains if a key is missing
-const keys: Record<string, View> = { '1': 'bars', '2': 'timeline', '3': 'graph', '?': 'help' }
+// TypeScript should complains if a key is missing
+const keys: Record<string, View> = { '1': 'constellation', '2': 'bars', '3': 'timeline', '?': 'help' }
 
 // the ! means "trust me, this element exists"
 const app = document.querySelector<HTMLDivElement>('#app')!
@@ -15,7 +18,7 @@ app.innerHTML = `
   <main id="view"></main>
   <footer id="status">
     <span id="mode"></span>
-    <span>1 bars  2 timeline  3 graph  ? help</span>
+    <span>1 constellation  2 bars  3 timeline  ? help</span>
   </footer>
 `
 
@@ -25,8 +28,12 @@ const modeEl = document.querySelector<HTMLSpanElement>('#mode')!
 let plays: Play[] = []
 
 function show(view: View): void {
+  hidePanel()
   modeEl.textContent = view
-  if (view === 'bars') renderBars(viewEl, plays)
+  viewEl.classList.toggle('full', view === 'constellation')
+  if (view === 'constellation') renderConstellation(viewEl, plays)
+  else if (view === 'bars') renderBars(viewEl, plays)
+  else if (view === 'timeline') renderTimeline(viewEl, plays)
   else viewEl.textContent = `${view}: nothing to show yet`
 }
 
