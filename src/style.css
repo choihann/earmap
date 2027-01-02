@@ -80,3 +80,17 @@ body.panel-open .chart { padding-right: calc(32ch + 1rem); }
 .full circle { filter: drop-shadow(0 0 3px #ffffffaa); }
 .full line { stroke-opacity: 0.35; }
 .full text { opacity: 0.7; }
+
+dialog {
+  background: var(--bar);
+  color: var(--text);
+  border: 1px solid var(--muted);
+}
+dialog::backdrop { background: #000a; }
+dialog label { display: flex; justify-content: space-between; gap: 2ch; margin-bottom: 0.5rem; }
+dialog input, dialog button {
+  font: inherit;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--muted);
+}

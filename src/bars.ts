@@ -2,7 +2,7 @@ import { topArtists, type Play } from './history'
 import { showArtist, hidePanel } from './panel'
 
 export function renderBars(el: HTMLElement, plays: Play[]): void {
-  const top = topArtists(plays, 15)
+  const top = topArtists(plays, 25) // this controls how many artists are displayed
   el.replaceChildren() // clear the view
 
   if (top.length === 0) {

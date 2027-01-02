@@ -8,7 +8,7 @@ interface Link extends d3.SimulationLinkDatum<Star> { weight: number }
 const GAP = 30 * 60_000
 
 function build(plays: Play[]) {
-  const nodes: Star[] = topArtists(plays, 60).map((a) => ({ id: a.artist, ms: a.ms }))
+  const nodes: Star[] = topArtists(plays, 250).map((a) => ({ id: a.artist, ms: a.ms })) // this determines how many artists are displayed
   const shown = new Set(nodes.map((n) => n.id))
   const pairs = new Map<string, Link>()
 
