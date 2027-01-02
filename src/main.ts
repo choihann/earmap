@@ -4,7 +4,8 @@ import { renderBars } from './bars'
 import { renderTimeline } from './timeline'
 import { renderConstellation } from './constellation'
 import { hidePanel } from './panel'
-import { merge, exportPlays, askMode, askPlay } from './data'
+import { merge, exportPlays, askMode, askPlay, askReset } from './data'
+import { savePlays, loadPlays } from './store'
 
 // a union type so view can only be one of these
 type View = 'constellation' | 'bars' | 'timeline' | 'help'
@@ -20,7 +21,7 @@ app.innerHTML = `
   <footer id="status">
     <span id="mode"></span>
     <span>1 constellation  2 bars  3 timeline  ? help</span>
-    <span style="margin-left:auto">o open  e export  a add</span>
+    <span style="margin-left:auto">o open  e export  a add  r reset</span>
   </footer>
 `
 
@@ -41,6 +42,17 @@ function show(view: View): void {
   else viewEl.textContent = `${view}: nothing to show yet`
 }
 
+// change the data, redraw, and save
+async function update(next: Play[]): Promise<void> {
+  plays = next
+  show(current)
+  try {
+    await savePlays(plays)
+  } catch {
+    alert("Couldn't save. Press e to export a backup.")
+  }
+}
+
 const picker = document.createElement('input')
 picker.type = 'file'
 picker.accept = '.json'
@@ -51,9 +63,8 @@ picker.addEventListener('change', async () => {
   try {
     const incoming = await parseHistory(picker.files)
     const mode = plays.length ? await askMode() : 'replace'
-    if (mode === 'add') plays = merge(plays, incoming)
-    else if (mode === 'replace') plays = incoming
-    show(current)
+    if (mode === 'add') await update(merge(plays, incoming))
+    else if (mode === 'replace') await update(incoming)
   } catch {
     viewEl.textContent = "Couldn't read that file. Pick a history .json file."
   } finally {
@@ -72,8 +83,14 @@ window.addEventListener('keydown', async (e) => {
   else if (e.key === 'a') {
     e.preventDefault() // don't type "a" into the form
     const play = await askPlay()
-    if (play) { plays = merge(plays, [play]); show(current) }
+    if (play) await update(merge(plays, [play]))
   }
+  else if (e.key === 'r' && await askReset()) await update([])
 })
 
 show('constellation')
+loadPlays()
+  .then((saved) => { plays = saved; show(current) })
+  .catch(() => console.warn("Couldn't load saved data"))
+
+  /* TODO: currently the constellation view connects based on when artists are played, but I want to change it later to relations or something more relevant */

@@ -67,3 +67,12 @@ export async function askPlay(): Promise<Play | null> {
     time: new Date(value('time')),
   }
 }
+
+export async function askReset(): Promise<boolean> {
+  const dialog = await ask(`
+    <p>Delete all your data? This can't be undone.</p>
+    <button value="cancel">Cancel</button>
+    <button value="yes">Delete everything</button>
+  `)
+  return dialog.returnValue === 'yes'
+}
